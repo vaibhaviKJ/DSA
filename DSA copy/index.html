@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expression Converter & Evaluator | DSA Mini-Project</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      padding: 11px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .examples {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .examples span {
+      display: inline-block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin: 4px 4px 0 0;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .examples span:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .result-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .result-box h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .result-box .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .result-box .value.eval {
+      color: var(--success);
+    }
+
+    h2.section-title {
+      font-size: 1.1rem;
+      margin: 18px 0 10px;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Evaluation &amp; Conversion of Expressions</h1>
+      <p>Interactive Stack-Based Visualizer &amp; Solver | Data Structures &amp; its Applications</p>
+    </header>
+
+    <div class="card">
+      <div class="form-grid">
+        <div>
+          <label for="exprInput">Enter Expression (use spaces for multi-digit Postfix/Prefix)</label>
+          <input type="text" id="exprInput" placeholder="e.g. (3 + 4) * 5 - 6 / 2" value="(3 + 4) * 5 - 6 / 2" />
+        </div>
+        <div>
+          <label for="exprType">Input Notation Type</label>
+          <select id="exprType">
+            <option value="infix">Infix (e.g. A + B)</option>
+            <option value="postfix">Postfix (e.g. A B +)</option>
+            <option value="prefix">Prefix (e.g. + A B)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="processExpression()">Convert &amp; Evaluate</button>
+        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+      </div>
+
+      <div class="examples">
+        Try:
+        <span onclick="loadExample('(3 + 4) * 5 - 6 / 2', 'infix')">(3 + 4) * 5 - 6 / 2</span>
+        <span onclick="loadExample('2 ^ 3 + 4 * 5', 'infix')">2 ^ 3 + 4 * 5</span>
+        <span onclick="loadExample('10 2 8 * + 3 -', 'postfix')">10 2 8 * + 3 -</span>
+        <span onclick="loadExample('+ 9 * 2 6', 'prefix')">+ 9 * 2 6</span>
+      </div>
+
+      <div id="errorBox" class="error"></div>
+    </div>
+
+    <div id="outputSection" class="card" style="display: none;">
+      <div class="results-grid">
+        <div class="result-box">
+          <h3>Infix</h3>
+          <div class="value" id="resInfix">-</div>
+        </div>
+        <div class="result-box">
+          <h3>Postfix</h3>
+          <div class="value" id="resPostfix">-</div>
+        </div>
+        <div class="result-box">
+          <h3>Prefix</h3>
+          <div class="value" id="resPrefix">-</div>
+        </div>
+        <div class="result-box">
+          <h3>Evaluated Value</h3>
+          <div class="value eval" id="resEval">-</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Step-by-Step Conversion Trace (Stack State)</h2>
+      <div class="table-wrap">
+        <table id="convTable">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Token</th>
+              <th>Stack State</th>
+              <th>Output / Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Step-by-Step Evaluation Trace (Postfix Stack)</h2>
+      <div class="table-wrap">
+        <table id="evalTable">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Token</th>
+              <th>Action</th>
+              <th>Operand Stack</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      Dept of CSE, MITM | Data Structures &amp; its Applications Mini-Project
+    </footer>
+  </div>
+
+  <script>
+    const precedence = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
+    const isOperator = (t) => Object.prototype.hasOwnProperty.call(precedence, t);
+    const isNumber = (t) => /^-?\d+(\.\d+)?$/.test(t);
+    const isOperand = (t) => /^[a-zA-Z0-9.]+$/.test(t) && !isOperator(t);
+
+    function tokenizeInfix(expr) {
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/\s/.test(ch)) {
+          i++;
+        } else if (/[0-9.]/.test(ch)) {
+          let num = '';
+          while (i < expr.length && /[0-9.]/.test(expr[i])) {
+            num += expr[i++];
+          }
+          tokens.push(num);
+        } else if (/[a-zA-Z]/.test(ch)) {
+          let id = '';
+          while (i < expr.length && /[a-zA-Z0-9]/.test(expr[i])) {
+            id += expr[i++];
+          }
+          tokens.push(id);
+        } else if ('+-*/^()'.includes(ch)) {
+          tokens.push(ch);
+          i++;
+        } else {
+          throw new Error(`Invalid character: "${ch}"`);
+        }
+      }
+      return tokens;
+    }
+
+    function tokenizeSpaceSeparated(expr) {
+      const trimmed = expr.trim();
+      if (!trimmed) return [];
+      if (trimmed.includes(' ')) {
+        return trimmed.split(/\s+/);
+      }
+      // Fallback for single-character expressions like AB+ or 34+
+      return trimmed.split('');
+    }
+
+    function infixToPostfix(tokens) {
+      const stack = [];
+      const output = [];
+      const trace = [];
+      let step = 1;
+
+      for (const token of tokens) {
+        if (isOperand(token)) {
+          output.push(token);
+          trace.push({ step: step++, token, stack: stack.join(' '), action: output.join(' ') });
+        } else if (token === '(') {
+          stack.push(token);
+          trace.push({ step: step++, token, stack: stack.join(' '), action: output.join(' ') });
+        } else if (token === ')') {
+          while (stack.length && stack[stack.length - 1] !== '(') {
+            output.push(stack.pop());
+          }
+          if (!stack.length) throw new Error('Mismatched parentheses: missing "("');
+          stack.pop();
+          trace.push({ step: step++, token, stack: stack.join(' '), action: output.join(' ') });
+        } else if (isOperator(token)) {
+          while (
+            stack.length &&
+            isOperator(stack[stack.length - 1]) &&
+            (
+              precedence[stack[stack.length - 1]] > precedence[token] ||
+              (precedence[stack[stack.length - 1]] === precedence[token] && token !== '^')
+            )
+          ) {
+            output.push(stack.pop());
+          }
+          stack.push(token);
+          trace.push({ step: step++, token, stack: stack.join(' '), action: output.join(' ') });
+        } else {
+          throw new Error(`Invalid token: "${token}"`);
+        }
+      }
+
+      while (stack.length) {
+        const top = stack.pop();
+        if (top === '(') throw new Error('Mismatched parentheses: missing ")"');
+        output.push(top);
+        trace.push({ step: step++, token: 'END', stack: stack.join(' '), action: output.join(' ') });
+      }
+
+      return { postfix: output, trace };
+    }
+
+    function infixToPrefix(tokens) {
+      const reversed = [...tokens].reverse().map(t => (t === '(' ? ')' : t === ')' ? '(' : t));
+      const { postfix } = infixToPostfix(reversed);
+      return postfix.reverse();
+    }
+
+    function postfixToInfix(tokens) {
+      const stack = [];
+      const trace = [];
+      let step = 1;
+
+      for (const token of tokens) {
+        if (isOperand(token)) {
+          stack.push(token);
+          trace.push({ step: step++, token, stack: stack.join(' | '), action: `Push "${token}"` });
+        } else if (isOperator(token)) {
+          if (stack.length < 2) throw new Error('Invalid Postfix expression');
+          const b = stack.pop();
+          const a = stack.pop();
+          const combined = `(${a} ${token} ${b})`;
+          stack.push(combined);
+          trace.push({ step: step++, token, stack: stack.join(' | '), action: `Combine -> ${combined}` });
+        } else {
+          throw new Error(`Invalid token: "${token}"`);
+        }
+      }
+
+      if (stack.length !== 1) throw new Error('Invalid Postfix expression');
+      return { infix: stack[0], trace };
+    }
+
+    function prefixToInfix(tokens) {
+      const stack = [];
+      const trace = [];
+      let step = 1;
+
+      for (let i = tokens.length - 1; i >= 0; i--) {
+        const token = tokens[i];
+        if (isOperand(token)) {
+          stack.push(token);
+          trace.push({ step: step++, token, stack: stack.join(' | '), action: `Push "${token}"` });
+        } else if (isOperator(token)) {
+          if (stack.length < 2) throw new Error('Invalid Prefix expression');
+          const a = stack.pop();
+          const b = stack.pop();
+          const combined = `(${a} ${token} ${b})`;
+          stack.push(combined);
+          trace.push({ step: step++, token, stack: stack.join(' | '), action: `Combine -> ${combined}` });
+        } else {
+          throw new Error(`Invalid token: "${token}"`);
+        }
+      }
+
+      if (stack.length !== 1) throw new Error('Invalid Prefix expression');
+      return { infix: stack[0], trace };
+    }
+
+    function evaluatePostfix(tokens) {
+      const stack = [];
+      const trace = [];
+      let step = 1;
+
+      for (const token of tokens) {
+        if (isNumber(token)) {
+          const val = parseFloat(token);
+          stack.push(val);
+          trace.push({ step: step++, token, action: `Push ${val}`, stack: `[${stack.join(', ')}]` });
+        } else if (isOperator(token)) {
+          if (stack.length < 2) throw new Error('Cannot evaluate: insufficient operands');
+          const b = stack.pop();
+          const a = stack.pop();
+          let res;
+          switch (token) {
+            case '+': res = a + b; break;
+            case '-': res = a - b; break;
+            case '*': res = a * b; break;
+            case '/':
+              if (b === 0) throw new Error('Division by zero error');
+              res = a / b;
+              break;
+            case '^': res = Math.pow(a, b); break;
+          }
+          res = Number.isInteger(res) ? res : parseFloat(res.toFixed(4));
+          stack.push(res);
+          trace.push({
+            step: step++,
+            token,
+            action: `${a} ${token} ${b} = ${res}`,
+            stack: `[${stack.join(', ')}]`
+          });
+        } else {
+          return { value: 'N/A (symbolic)', trace: [] };
+        }
+      }
+
+      if (stack.length !== 1) throw new Error('Invalid expression for evaluation');
+      return { value: stack[0], trace };
+    }
+
+    function renderTable(tableId, rows, keys) {
+      const tbody = document.querySelector(`#${tableId} tbody`);
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="${keys.length}" style="color: var(--muted); text-align: center;">No numeric trace available (symbolic expression)</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = keys.map(k => `<td>${row[k]}</td>`).join('');
+        tbody.appendChild(tr);
+      }
+    }
+
+    function processExpression() {
+      const raw = document.getElementById('exprInput').value.trim();
+      const type = document.getElementById('exprType').value;
+      const errorBox = document.getElementById('errorBox');
+      const outputSection = document.getElementById('outputSection');
+
+      errorBox.style.display = 'none';
+      if (!raw) {
+        errorBox.textContent = 'Please enter an expression.';
+        errorBox.style.display = 'block';
+        outputSection.style.display = 'none';
+        return;
+      }
+
+      try {
+        let infixStr = '';
+        let postfixTokens = [];
+        let prefixTokens = [];
+        let convTrace = [];
+
+        if (type === 'infix') {
+          const tokens = tokenizeInfix(raw);
+          infixStr = tokens.join(' ');
+          const pf = infixToPostfix(tokens);
+          postfixTokens = pf.postfix;
+          convTrace = pf.trace;
+          prefixTokens = infixToPrefix(tokens);
+        } else if (type === 'postfix') {
+          const tokens = tokenizeSpaceSeparated(raw);
+          postfixTokens = tokens;
+          const res = postfixToInfix(tokens);
+          infixStr = res.infix;
+          convTrace = res.trace;
+          prefixTokens = infixToPrefix(tokenizeInfix(infixStr));
+        } else if (type === 'prefix') {
+          const tokens = tokenizeSpaceSeparated(raw);
+          prefixTokens = tokens;
+          const res = prefixToInfix(tokens);
+          infixStr = res.infix;
+          convTrace = res.trace;
+          postfixTokens = infixToPostfix(tokenizeInfix(infixStr)).postfix;
+        }
+
+        const evalRes = evaluatePostfix(postfixTokens);
+
+        document.getElementById('resInfix').textContent = infixStr;
+        document.getElementById('resPostfix').textContent = postfixTokens.join(' ');
+        document.getElementById('resPrefix').textContent = prefixTokens.join(' ');
+        document.getElementById('resEval').textContent = evalRes.value;
+
+        renderTable('convTable', convTrace, ['step', 'token', 'stack', 'action']);
+        renderTable('evalTable', evalRes.trace, ['step', 'token', 'action', 'stack']);
+
+        outputSection.style.display = 'block';
+      } catch (err) {
+        errorBox.textContent = 'Error: ' + err.message;
+        errorBox.style.display = 'block';
+        outputSection.style.display = 'none';
+      }
+    }
+
+    function loadExample(expr, type) {
+      document.getElementById('exprInput').value = expr;
+      document.getElementById('exprType').value = type;
+      processExpression();
+    }
+
+    function clearAll() {
+      document.getElementById('exprInput').value = '';
+      document.getElementById('errorBox').style.display = 'none';
+      document.getElementById('outputSection').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
